@@ -1,0 +1,378 @@
+{
+  "count": 1,
+  "sboms": [
+    {
+      "name": "core-banking-suite",
+      "version": "12.4.1",
+      "key": "sboms/core-banking-suite/12.4.1.cdx.json",
+      "last_modified": "2026-11-27T14:10:25+00:00",
+      "sbom": {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:5f1b4e2a-2fc8-48d6-b113-ce027bddd4b0",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T13:11:58.080Z",
+          "component": {
+            "type": "application",
+            "bom-ref": "core-banking-suite@12.4.1",
+            "name": "core-banking-suite",
+            "version": "12.4.1",
+            "supplier": {
+              "name": "Fiktive Musterbank AG"
+            }
+          }
+        },
+        "components": [
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.yaml/snakeyaml@1.30",
+            "name": "snakeyaml",
+            "version": "1.30",
+            "purl": "pkg:maven/org.yaml/snakeyaml@1.30",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.yaml",
+            "cpe": "cpe:2.3:a:snakeyaml_project:snakeyaml:1.30:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.apache.commons/commons-text@1.9",
+            "name": "commons-text",
+            "version": "1.9",
+            "purl": "pkg:maven/org.apache.commons/commons-text@1.9",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.apache.commons",
+            "cpe": "cpe:2.3:a:apache:commons_text:1.9:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+            "name": "commons-lang3",
+            "version": "3.12.0",
+            "purl": "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.apache.commons"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/com.zaxxer/HikariCP@5.0.1",
+            "name": "HikariCP",
+            "version": "5.0.1",
+            "purl": "pkg:maven/com.zaxxer/HikariCP@5.0.1",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "com.zaxxer"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+            "name": "slf4j-api",
+            "version": "1.7.36",
+            "purl": "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+            "licenses": [
+              {
+                "license": {
+                  "id": "MIT"
+                }
+              }
+            ],
+            "group": "org.slf4j"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.postgresql/postgresql@42.3.1",
+            "name": "postgresql",
+            "version": "42.3.1",
+            "purl": "pkg:maven/org.postgresql/postgresql@42.3.1",
+            "licenses": [
+              {
+                "license": {
+                  "id": "BSD-2-Clause"
+                }
+              }
+            ],
+            "group": "org.postgresql",
+            "cpe": "cpe:2.3:a:postgresql:postgresql_jdbc:42.3.1:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.checkerframework/checker-qual@3.5.0",
+            "name": "checker-qual",
+            "version": "3.5.0",
+            "purl": "pkg:maven/org.checkerframework/checker-qual@3.5.0",
+            "licenses": [
+              {
+                "license": {
+                  "id": "MIT"
+                }
+              }
+            ],
+            "group": "org.checkerframework"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2",
+            "name": "jackson-databind",
+            "version": "2.13.2",
+            "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "com.fasterxml.jackson.core",
+            "cpe": "cpe:2.3:a:fasterxml:jackson-databind:2.13.2:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.2",
+            "name": "jackson-annotations",
+            "version": "2.13.2",
+            "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.2",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "com.fasterxml.jackson.core"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2",
+            "name": "jackson-core",
+            "version": "2.13.2",
+            "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "com.fasterxml.jackson.core"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+            "name": "log4j-core",
+            "version": "2.14.1",
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.apache.logging.log4j",
+            "cpe": "cpe:2.3:a:apache:log4j:2.14.1:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1",
+            "name": "log4j-api",
+            "version": "2.14.1",
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.apache.logging.log4j",
+            "cpe": "cpe:2.3:a:apache:log4j:2.14.1:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.springframework/spring-core@5.3.17",
+            "name": "spring-core",
+            "version": "5.3.17",
+            "purl": "pkg:maven/org.springframework/spring-core@5.3.17",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.springframework",
+            "cpe": "cpe:2.3:a:vmware:spring_framework:5.3.17:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.springframework/spring-jcl@5.3.17",
+            "name": "spring-jcl",
+            "version": "5.3.17",
+            "purl": "pkg:maven/org.springframework/spring-jcl@5.3.17",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.springframework"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.springframework/spring-beans@5.3.17",
+            "name": "spring-beans",
+            "version": "5.3.17",
+            "purl": "pkg:maven/org.springframework/spring-beans@5.3.17",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.springframework",
+            "cpe": "cpe:2.3:a:vmware:spring_framework:5.3.17:*:*:*:*:*:*:*"
+          },
+          {
+            "type": "library",
+            "bom-ref": "pkg:maven/org.springframework/spring-web@5.3.17",
+            "name": "spring-web",
+            "version": "5.3.17",
+            "purl": "pkg:maven/org.springframework/spring-web@5.3.17",
+            "licenses": [
+              {
+                "license": {
+                  "id": "Apache-2.0"
+                }
+              }
+            ],
+            "group": "org.springframework",
+            "cpe": "cpe:2.3:a:vmware:spring_framework:5.3.17:*:*:*:*:*:*:*"
+          }
+        ],
+        "dependencies": [
+          {
+            "ref": "core-banking-suite@12.4.1",
+            "dependsOn": [
+              "pkg:maven/org.springframework/spring-web@5.3.17",
+              "pkg:maven/org.springframework/spring-beans@5.3.17",
+              "pkg:maven/org.springframework/spring-core@5.3.17",
+              "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+              "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2",
+              "pkg:maven/org.postgresql/postgresql@42.3.1",
+              "pkg:maven/com.zaxxer/HikariCP@5.0.1",
+              "pkg:maven/org.apache.commons/commons-text@1.9",
+              "pkg:maven/org.yaml/snakeyaml@1.30"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.yaml/snakeyaml@1.30",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/org.apache.commons/commons-text@1.9",
+            "dependsOn": [
+              "pkg:maven/org.apache.commons/commons-lang3@3.12.0"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/com.zaxxer/HikariCP@5.0.1",
+            "dependsOn": [
+              "pkg:maven/org.slf4j/slf4j-api@1.7.36"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/org.postgresql/postgresql@42.3.1",
+            "dependsOn": [
+              "pkg:maven/org.checkerframework/checker-qual@3.5.0"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.checkerframework/checker-qual@3.5.0",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2",
+            "dependsOn": [
+              "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2",
+              "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.2"
+            ]
+          },
+          {
+            "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.2",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+            "dependsOn": [
+              "pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/org.springframework/spring-core@5.3.17",
+            "dependsOn": [
+              "pkg:maven/org.springframework/spring-jcl@5.3.17"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.springframework/spring-jcl@5.3.17",
+            "dependsOn": []
+          },
+          {
+            "ref": "pkg:maven/org.springframework/spring-beans@5.3.17",
+            "dependsOn": [
+              "pkg:maven/org.springframework/spring-core@5.3.17"
+            ]
+          },
+          {
+            "ref": "pkg:maven/org.springframework/spring-web@5.3.17",
+            "dependsOn": [
+              "pkg:maven/org.springframework/spring-beans@5.3.17",
+              "pkg:maven/org.springframework/spring-core@5.3.17"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
