@@ -22,6 +22,27 @@
       }
     },
     "/sboms": {
+      "get": {
+        "summary": "List all SBOMs including their content",
+        "description": "Reads every sboms/<name>/<version>.cdx.json from S3 and returns them in one response.",
+        "operationId": "get_all_sboms_sboms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": "S3_BUCKET is not configured"
+          },
+          "502": {
+            "description": "Reading from S3 failed"
+          }
+        }
+      },
       "post": {
         "summary": "Upload a CycloneDX SBOM",
         "description": "Validates the SBOM and stores it in S3 as sboms/<name>/<version>.cdx.json.",

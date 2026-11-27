@@ -32,6 +32,44 @@ Liveness check.
 
 ---
 
+### `GET /sboms`
+
+Returns all stored SBOMs including their full content in one response.
+
+**Behavior**
+- Lists all objects under `sboms/` in the bucket (paginated internally, so there is no 1000-object limit).
+- Only keys matching `sboms/<name>/<version>.cdx.json` are returned. Folder placeholders and other files are ignored.
+- Files that are not valid JSON are skipped.
+- Only the current S3 version of each object is returned.
+- There is no pagination in the response. This is meant for a small number of SBOMs.
+
+**Example**
+```bash
+curl http://localhost:8000/sboms
+```
+
+**Response `200`**
+```json
+{
+  "count": 1,
+  "sboms": [
+    {
+      "name": "core-banking-suite",
+      "version": "12.4.1",
+      "key": "sboms/core-banking-suite/12.4.1.cdx.json",
+      "last_modified": "2025-01-15T10:00:00+00:00",
+      "sbom": { "bomFormat": "CycloneDX", "specVersion": "1.5", "...": "..." }
+    }
+  ]
+}
+```
+An empty bucket returns `{ "count": 0, "sboms": [] }`.
+
+**Errors**: `500` if `S3_BUCKET` is not set, `502` (`Reading from S3 failed`) if S3 cannot be read.
+The identity needs `s3:ListBucket` on the bucket and `s3:GetObject` on `sboms/*`.
+
+---
+
 ### `POST /sboms`
 
 Uploads one CycloneDX SBOM (JSON).

@@ -95,3 +95,43 @@ async def upload_sbom(
         "version": component["version"],
         "s3_version_id": version_id,
     }
+
+
+KEY_PATTERN = re.compile(r"^sboms/([^/]+)/([^/]+)\.cdx\.json$")
+
+
+@app.get(
+    "/sboms",
+    summary="List all SBOMs including their content",
+    description="Reads every sboms/<name>/<version>.cdx.json from S3 and returns them in one response.",
+    responses={
+        500: {"description": "S3_BUCKET is not configured"},
+        502: {"description": "Reading from S3 failed"},
+    },
+)
+def get_all_sboms(bucket: str = Depends(get_bucket), s3=Depends(get_s3)):
+    sboms = []
+    try:
+        paginator = s3.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket, Prefix="sboms/"):
+            for obj in page.get("Contents", []):
+                match = KEY_PATTERN.match(obj["Key"])
+                if not match:
+                    continue  # ignore folder placeholders and foreign files
+                body = s3.get_object(Bucket=bucket, Key=obj["Key"])["Body"].read()
+                try:
+                    content = json.loads(body)
+                except json.JSONDecodeError:
+                    continue  # skip broken files instead of failing the whole request
+                sboms.append(
+                    {
+                        "name": match.group(1),
+                        "version": match.group(2),
+                        "key": obj["Key"],
+                        "last_modified": obj["LastModified"].isoformat(),
+                        "sbom": content,
+                    }
+                )
+    except (ClientError, BotoCoreError):
+        raise HTTPException(status_code=502, detail="Reading from S3 failed")
+    return {"count": len(sboms), "sboms": sboms}

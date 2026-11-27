@@ -60,3 +60,23 @@ def test_rejects_path_traversal(s3):
 
 def test_rejects_too_large(s3):
     assert post(b" " * (5 * 1024 * 1024 + 10)).status_code == 413
+
+
+def test_get_all_empty(s3):
+    r = TestClient(app).get("/sboms")
+    assert r.status_code == 200
+    assert r.json() == {"count": 0, "sboms": []}
+
+
+def test_get_all_returns_uploaded(s3):
+    post(json.dumps(SBOM).encode())
+    other = json.loads(json.dumps(SBOM))
+    other["metadata"]["component"].update(name="sepa-payment-engine", version="7.1.3")
+    post(json.dumps(other).encode())
+    s3.put_object(Bucket="test-sboms", Key="sboms/", Body=b"")  # folder placeholder
+    r = TestClient(app).get("/sboms")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] == 2
+    assert {s["name"] for s in body["sboms"]} == {"core-banking-suite", "sepa-payment-engine"}
+    assert body["sboms"][0]["sbom"]["bomFormat"] == "CycloneDX"
