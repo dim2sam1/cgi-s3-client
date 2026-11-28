@@ -153,3 +153,90 @@ def test_get_all_returns_502_when_one_download_fails(caplog):
 def test_s3_client_is_created_once():
     from app.main import get_s3
     assert get_s3() is get_s3()
+
+
+# --- /security-report -------------------------------------------------------
+os.environ["S3_REPORT_BUCKET"] = "test-reports"
+
+
+@pytest.fixture
+def reports():
+    with mock_aws():
+        client = boto3.client("s3", region_name="eu-central-1")
+        client.create_bucket(
+            Bucket="test-reports",
+            CreateBucketConfiguration={"LocationConstraint": "eu-central-1"},
+        )
+        yield client
+
+
+def post_report(data: bytes, name="scan.json"):
+    return TestClient(app).post("/security-report", files={"file": (name, data, "application/json")})
+
+
+def test_report_upload_ok(reports):
+    r = post_report(json.dumps({"findings": [1, 2]}).encode(), "trivy scan.json")
+    assert r.status_code == 201
+    body = r.json()
+    assert body["bucket"] == "test-reports"
+    assert body["key"].startswith("reports/") and body["key"].endswith("_trivy-scan.json")
+    stored = reports.get_object(Bucket="test-reports", Key=body["key"])
+    assert json.loads(stored["Body"].read()) == {"findings": [1, 2]}
+    assert stored["ServerSideEncryption"] == "AES256"
+
+
+def test_report_accepts_any_json_type(reports):
+    assert post_report(b"[1, 2, 3]").status_code == 201
+
+
+def test_report_rejects_invalid_json_and_too_large(reports):
+    assert post_report(b"{broken").status_code == 400
+    assert post_report(b'{"x": "' + b"a" * (5 * 1024 * 1024) + b'"}').status_code == 413
+    assert reports.list_objects_v2(Bucket="test-reports").get("KeyCount") == 0
+
+
+def test_report_same_name_is_not_overwritten(reports):
+    k1 = post_report(b"{}", "same.json").json()["key"]
+    k2 = post_report(b"{}", "same.json").json()["key"]
+    assert k1 != k2
+    assert reports.list_objects_v2(Bucket="test-reports")["KeyCount"] == 2
+
+
+def test_report_filename_is_sanitized(reports):
+    key = post_report(b"{}", "../../etc/pass wd?.json").json()["key"]
+    assert key.startswith("reports/") and "/" not in key[len("reports/"):] and ".." not in key
+
+
+def test_report_get_empty_and_newest_first(reports):
+    assert TestClient(app).get("/security-report").json() == {"count": 0, "reports": []}
+    first = post_report(json.dumps({"n": 1}).encode(), "a.json").json()["key"]
+    second = post_report(json.dumps({"n": 2}).encode(), "b.json").json()["key"]
+    reports.put_object(Bucket="test-reports", Key="reports/broken.json", Body=b"{nope")
+    reports.put_object(Bucket="test-reports", Key="reports/", Body=b"")
+    reports.put_object(Bucket="test-reports", Key="other/x.json", Body=b"{}")
+    body = TestClient(app).get("/security-report").json()
+    assert [r["key"] for r in body["reports"]] == [second, first]
+    assert body["count"] == 2 and body["reports"][0]["report"] == {"n": 2}
+
+
+def test_report_bucket_not_configured(monkeypatch):
+    monkeypatch.delenv("S3_REPORT_BUCKET")
+    assert TestClient(app).get("/security-report").status_code == 500
+    assert post_report(b"{}").status_code == 500
+
+
+def test_report_s3_failure_gives_502(caplog):
+    from botocore.exceptions import ClientError
+    from app.main import get_s3
+
+    class BrokenS3:
+        def put_object(self, **kwargs):
+            raise ClientError({"Error": {"Code": "AccessDenied", "Message": "no"}}, "PutObject")
+
+    app.dependency_overrides[get_s3] = lambda: BrokenS3()
+    try:
+        with caplog.at_level("ERROR", logger="sbom-api"):
+            r = post_report(b"{}")
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 502 and "code=AccessDenied" in caplog.text

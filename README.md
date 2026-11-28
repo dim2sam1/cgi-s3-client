@@ -8,6 +8,7 @@ POST a CycloneDX SBOM; it is stored in S3 as `sboms/<name>/<version>.cdx.json`
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export S3_BUCKET=<your-bucket>
+export S3_REPORT_BUCKET=<your-report-bucket>   # for /security-report
 export AWS_REGION=eu-central-1      # credentials via aws login / SSO / env vars
 uvicorn app.main:app --reload
 ```
@@ -22,4 +23,9 @@ Interactive docs: http://localhost:8000/docs
 ```bash
 pip install -r requirements-dev.txt
 pytest
+```
+Security reports (any JSON):
+```bash
+curl -F "file=@report.json" http://localhost:8000/security-report
+curl http://localhost:8000/security-report
 ```

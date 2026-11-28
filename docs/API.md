@@ -12,12 +12,14 @@ REST API that validates a CycloneDX SBOM and stores it in S3.
 | Variable | Required | Description |
 |---|---|---|
 | `S3_BUCKET` | yes | Target bucket name |
+| `S3_REPORT_BUCKET` | for `/security-report` | Bucket for security reports. `security-report` is already taken by another AWS account, so use a unique name, for example `security-report-<account-id>`. |
 | `AWS_REGION` | yes | Region of the bucket. A variable already set in the environment overrides `.env`. |
 | `AWS_PROFILE` | no | Named AWS profile. Not needed when an IAM role provides credentials. |
 
 Values are read from the environment or from a `.env` file. AWS credentials are never part of
 the API: boto3 resolves them itself (environment variables, profile/SSO, or IAM role).
-The identity needs `s3:PutObject` on `arn:aws:s3:::<bucket>/sboms/*`.
+The identity needs `s3:PutObject` on `arn:aws:s3:::<bucket>/sboms/*`, and for `/security-report` also
+`s3:ListBucket` on the report bucket plus `s3:GetObject` and `s3:PutObject` on `arn:aws:s3:::<report-bucket>/reports/*`.
 
 ## Endpoints
 
@@ -134,3 +136,66 @@ source .venv/bin/activate
 python -c "import json; from app.main import app; json.dump(app.openapi(), open('docs/openapi.json','w'), indent=2)"
 ```
 The command needs no S3 access or environment variables.
+
+---
+
+### `POST /security-report`
+
+Stores any valid JSON document in the report bucket (`S3_REPORT_BUCKET`).
+
+**Behavior**
+- Multipart upload, field name `file`. Maximum size 5 MB.
+- The content must be valid JSON (object, array or any other JSON value). The structure is not checked.
+- The object key is `reports/<UTC timestamp>_<file name>.json`. The file name is sanitized, so uploads never overwrite each other.
+- Stored with server-side encryption (AES256).
+
+**Example**
+```bash
+curl -F "file=@trivy-scan.json" http://localhost:8000/security-report
+```
+
+**Response `201`**
+```json
+{
+  "bucket": "cgi-security-report",
+  "key": "reports/20261128T120000123456Z_trivy-scan.json",
+  "size_bytes": 2048,
+  "s3_version_id": null
+}
+```
+
+**Errors:** `400` not valid JSON, `413` larger than 5 MB, `500` `S3_REPORT_BUCKET` not set, `502` upload to S3 failed.
+
+---
+
+### `GET /security-report`
+
+Returns all stored reports including their content, newest first.
+
+**Behavior**
+- Lists all `reports/*.json` objects and downloads them in parallel.
+- Files that are not valid JSON and other keys are skipped.
+- No pagination. Meant for a small number of reports.
+
+**Example**
+```bash
+curl http://localhost:8000/security-report
+```
+
+**Response `200`**
+```json
+{
+  "count": 1,
+  "reports": [
+    {
+      "name": "20261128T120000123456Z_trivy-scan",
+      "key": "reports/20261128T120000123456Z_trivy-scan.json",
+      "size_bytes": 2048,
+      "last_modified": "2026-11-28T12:00:00+00:00",
+      "report": { "findings": [] }
+    }
+  ]
+}
+```
+
+**Errors:** `500` `S3_REPORT_BUCKET` not set, `502` reading from S3 failed.

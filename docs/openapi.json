@@ -90,6 +90,76 @@
           }
         }
       }
+    },
+    "/security-report": {
+      "get": {
+        "summary": "List all security reports including their content",
+        "description": "Reads every reports/*.json from the report bucket (newest first) and returns them in one response.",
+        "operationId": "get_security_reports_security_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": "S3_REPORT_BUCKET is not configured"
+          },
+          "502": {
+            "description": "Reading from S3 failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload a security report (any JSON)",
+        "description": "Validates that the file is JSON and stores it in the report bucket as reports/<UTC timestamp>_<file name>.json. Existing reports are never overwritten.",
+        "operationId": "upload_security_report_security_report_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_security_report_security_report_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Not valid JSON"
+          },
+          "413": {
+            "description": "File larger than 5 MB"
+          },
+          "500": {
+            "description": "S3_REPORT_BUCKET is not configured"
+          },
+          "502": {
+            "description": "Upload to S3 failed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -107,6 +177,20 @@
           "file"
         ],
         "title": "Body_upload_sbom_sboms_post"
+      },
+      "Body_upload_security_report_security_report_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_security_report_security_report_post"
       },
       "HTTPValidationError": {
         "properties": {
