@@ -48,6 +48,38 @@
         {
           "name": "sbom:data-origin",
           "value": "fictional-test-data"
+        },
+        {
+          "name": "cgi:business-process:rank",
+          "value": "1"
+        },
+        {
+          "name": "cgi:business-process:name",
+          "value": "Payments & Transaction Processing"
+        },
+        {
+          "name": "cgi:business-process:description",
+          "value": "Processing transfers, direct debits, card payments, cash transactions, clearing and settlement."
+        },
+        {
+          "name": "cgi:maintenance-window",
+          "value": "Saturday 22:00-02:00 Europe/Berlin"
+        },
+        {
+          "name": "cgi:responsible-team",
+          "value": "Team Zahlungsverkehr"
+        },
+        {
+          "name": "cgi:responsible-team:contact",
+          "value": "sepa-payments@musterbank.example"
+        },
+        {
+          "name": "cgi:internet-reachability",
+          "value": "false"
+        },
+        {
+          "name": "cgi:internet-reachability:scope",
+          "value": "Partner"
         }
       ]
     },

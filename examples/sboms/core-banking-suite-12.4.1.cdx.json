@@ -48,6 +48,38 @@
         {
           "name": "sbom:data-origin",
           "value": "fictional-test-data"
+        },
+        {
+          "name": "cgi:business-process:rank",
+          "value": "2"
+        },
+        {
+          "name": "cgi:business-process:name",
+          "value": "Deposit Management"
+        },
+        {
+          "name": "cgi:business-process:description",
+          "value": "Managing current accounts, savings accounts, deposits, withdrawals and customer liquidity."
+        },
+        {
+          "name": "cgi:maintenance-window",
+          "value": "Sunday 02:00-06:00 Europe/Berlin"
+        },
+        {
+          "name": "cgi:responsible-team",
+          "value": "Team Kernbanksystem"
+        },
+        {
+          "name": "cgi:responsible-team:contact",
+          "value": "core-banking@musterbank.example"
+        },
+        {
+          "name": "cgi:internet-reachability",
+          "value": "false"
+        },
+        {
+          "name": "cgi:internet-reachability:scope",
+          "value": "Partner"
         }
       ]
     },

@@ -48,6 +48,38 @@
         {
           "name": "sbom:data-origin",
           "value": "fictional-test-data"
+        },
+        {
+          "name": "cgi:business-process:rank",
+          "value": "7"
+        },
+        {
+          "name": "cgi:business-process:name",
+          "value": "Customer Service & Relationship Management"
+        },
+        {
+          "name": "cgi:business-process:description",
+          "value": "Customer onboarding, complaints, account servicing, advisory, support and retention."
+        },
+        {
+          "name": "cgi:maintenance-window",
+          "value": "Tuesday 03:00-05:00 Europe/Berlin"
+        },
+        {
+          "name": "cgi:responsible-team",
+          "value": "Team Online-Banking"
+        },
+        {
+          "name": "cgi:responsible-team:contact",
+          "value": "online-banking@musterbank.example"
+        },
+        {
+          "name": "cgi:internet-reachability",
+          "value": "true"
+        },
+        {
+          "name": "cgi:internet-reachability:scope",
+          "value": "Internet"
         }
       ]
     },

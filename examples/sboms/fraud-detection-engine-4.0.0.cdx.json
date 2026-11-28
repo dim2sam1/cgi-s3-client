@@ -48,6 +48,38 @@
         {
           "name": "sbom:data-origin",
           "value": "fictional-test-data"
+        },
+        {
+          "name": "cgi:business-process:rank",
+          "value": "5"
+        },
+        {
+          "name": "cgi:business-process:name",
+          "value": "Regulatory Compliance & AML"
+        },
+        {
+          "name": "cgi:business-process:description",
+          "value": "KYC, anti-money laundering, sanctions screening, fraud prevention, regulatory reporting and compliance controls."
+        },
+        {
+          "name": "cgi:maintenance-window",
+          "value": "Wednesday 01:00-03:00 Europe/Berlin"
+        },
+        {
+          "name": "cgi:responsible-team",
+          "value": "Team Betrugserkennung"
+        },
+        {
+          "name": "cgi:responsible-team:contact",
+          "value": "fraud-detection@musterbank.example"
+        },
+        {
+          "name": "cgi:internet-reachability",
+          "value": "false"
+        },
+        {
+          "name": "cgi:internet-reachability:scope",
+          "value": "Internal"
         }
       ]
     },
