@@ -1,0 +1,62 @@
+[
+  {
+    "rank": 1,
+    "business_process": "Payments & Transaction Processing",
+    "brief_description": "Processing transfers, direct debits, card payments, cash transactions, clearing and settlement."
+  },
+  {
+    "rank": 2,
+    "business_process": "Deposit Management",
+    "brief_description": "Managing current accounts, savings accounts, deposits, withdrawals and customer liquidity."
+  },
+  {
+    "rank": 3,
+    "business_process": "Credit & Loan Management",
+    "brief_description": "Loan origination, credit assessment, approval, disbursement, monitoring, repayment and collections."
+  },
+  {
+    "rank": 4,
+    "business_process": "Risk Management",
+    "brief_description": "Managing credit, market, liquidity, operational, interest-rate and other financial risks."
+  },
+  {
+    "rank": 5,
+    "business_process": "Regulatory Compliance & AML",
+    "brief_description": "KYC, anti-money laundering, sanctions screening, fraud prevention, regulatory reporting and compliance controls."
+  },
+  {
+    "rank": 6,
+    "business_process": "Treasury & Liquidity Management",
+    "brief_description": "Managing funding, liquidity, cash positions, interest-rate exposure and the bank's balance sheet."
+  },
+  {
+    "rank": 7,
+    "business_process": "Customer Service & Relationship Management",
+    "brief_description": "Customer onboarding, complaints, account servicing, advisory, support and retention."
+  },
+  {
+    "rank": 8,
+    "business_process": "Financial Accounting & Reporting",
+    "brief_description": "General ledger, bookkeeping, reconciliation, financial statements, tax and internal reporting."
+  },
+  {
+    "rank": 9,
+    "business_process": "Investment & Wealth Management",
+    "brief_description": "Investment advice, portfolio management, brokerage, custody and asset management services."
+  },
+  {
+    "rank": 10,
+    "business_process": "IT & Cybersecurity Operations",
+    "brief_description": "Maintaining banking systems, infrastructure, data integrity, access controls, cybersecurity and business continuity."
+  },
+  {
+    "rank": 11,
+    "business_process": "Product & Business Development",
+    "brief_description": "Developing banking products, pricing, marketing, sales and distribution strategies."
+  },
+  {
+    "rank": 12,
+    "business_process": "Procurement & HR Management",
+    "brief_description": "Managing employees, recruitment, training, vendors, contracts and supporting administrative functions."
+  }
+]
