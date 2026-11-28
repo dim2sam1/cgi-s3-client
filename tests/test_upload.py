@@ -80,3 +80,30 @@ def test_get_all_returns_uploaded(s3):
     assert body["count"] == 2
     assert {s["name"] for s in body["sboms"]} == {"core-banking-suite", "sepa-payment-engine"}
     assert body["sboms"][0]["sbom"]["bomFormat"] == "CycloneDX"
+
+
+def test_get_all_logs_s3_failure(caplog):
+    from botocore.exceptions import ClientError
+    from app.main import get_bucket, get_s3
+
+    class FailingPaginator:
+        def paginate(self, **kwargs):
+            raise ClientError(
+                {"Error": {"Code": "ExpiredToken", "Message": "The provided token has expired."},
+                 "ResponseMetadata": {"HTTPStatusCode": 400, "RequestId": "REQ123"}},
+                "ListObjectsV2",
+            )
+
+    class FailingS3:
+        def get_paginator(self, name):
+            return FailingPaginator()
+
+    app.dependency_overrides[get_s3] = lambda: FailingS3()
+    try:
+        with caplog.at_level("ERROR", logger="sbom-api"):
+            r = TestClient(app).get("/sboms")
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 502
+    assert "code=ExpiredToken" in caplog.text
+    assert "request_id=REQ123" in caplog.text
