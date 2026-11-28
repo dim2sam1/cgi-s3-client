@@ -107,3 +107,49 @@ def test_get_all_logs_s3_failure(caplog):
     assert r.status_code == 502
     assert "code=ExpiredToken" in caplog.text
     assert "request_id=REQ123" in caplog.text
+
+
+def test_get_all_many_objects_keeps_order_and_skips_broken(s3):
+    for i in range(25):
+        sbom = {**SBOM, "metadata": {"component": {**SBOM["metadata"]["component"], "name": f"app-{i:02d}"}}}
+        s3.put_object(Bucket="test-sboms", Key=f"sboms/app-{i:02d}/1.0.cdx.json", Body=json.dumps(sbom).encode())
+    s3.put_object(Bucket="test-sboms", Key="sboms/broken/1.0.cdx.json", Body=b"{not json")
+    s3.put_object(Bucket="test-sboms", Key="sboms/", Body=b"")
+    body = TestClient(app).get("/sboms").json()
+    keys = [s["key"] for s in body["sboms"]]
+    assert body["count"] == 25
+    assert keys == sorted(keys)  # listing order is preserved by the parallel download
+    assert all(s["sbom"]["bomFormat"] == "CycloneDX" for s in body["sboms"])
+
+
+def test_get_all_returns_502_when_one_download_fails(caplog):
+    from botocore.exceptions import ClientError
+    from app.main import get_s3
+
+    class Paginator:
+        def paginate(self, **kwargs):
+            yield {"Contents": [{"Key": f"sboms/a{i}/1.0.cdx.json", "LastModified": __import__("datetime").datetime(2026, 1, 1)} for i in range(5)]}
+
+    class FlakyS3:
+        def get_paginator(self, name):
+            return Paginator()
+
+        def get_object(self, Bucket, Key):
+            if Key == "sboms/a3/1.0.cdx.json":
+                raise ClientError({"Error": {"Code": "AccessDenied", "Message": "denied"}}, "GetObject")
+            import io
+            return {"Body": io.BytesIO(json.dumps(SBOM).encode())}
+
+    app.dependency_overrides[get_s3] = lambda: FlakyS3()
+    try:
+        with caplog.at_level("ERROR", logger="sbom-api"):
+            r = TestClient(app).get("/sboms")
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 502
+    assert "key=sboms/a3/1.0.cdx.json" in caplog.text
+
+
+def test_s3_client_is_created_once():
+    from app.main import get_s3
+    assert get_s3() is get_s3()

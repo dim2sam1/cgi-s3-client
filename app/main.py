@@ -3,9 +3,12 @@ import logging
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from typing import Optional
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
@@ -19,6 +22,8 @@ logging.basicConfig(
 log = logging.getLogger("sbom-api")
 
 MAX_SIZE_BYTES = 5 * 1024 * 1024  # SBOMs are small; reject anything bigger
+# Number of parallel S3 downloads for GET /sboms (also the size of the HTTP connection pool)
+MAX_WORKERS = max(1, int(os.environ.get("S3_MAX_WORKERS", "16")))
 SAFE_PART = re.compile(r"^[A-Za-z0-9._-]{1,128}$")  # allowed in S3 key parts
 
 app = FastAPI(title="SBOM Upload API", version="0.1.0")
@@ -45,24 +50,34 @@ def describe_error(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}"
 
 
-def get_s3():
-    region = os.environ.get("AWS_REGION")
+@lru_cache(maxsize=4)
+def _create_s3(region, profile):
+    """Create the S3 client once per (region, profile) and reuse it for all requests.
+
+    boto3 clients are thread-safe. Reusing one keeps the HTTPS connections to S3 open and
+    avoids resolving credentials on every request. A failed creation is not cached.
+    """
     try:
         session = boto3.Session(region_name=region)
-        client = session.client("s3")
+        client = session.client("s3", config=Config(max_pool_connections=MAX_WORKERS))
     except BotoCoreError as exc:
         log.error("Cannot create S3 client: region=%s profile=%s %s",
-                  region, os.environ.get("AWS_PROFILE"), describe_error(exc), exc_info=True)
+                  region, profile, describe_error(exc), exc_info=True)
         raise
     # Log only where the credentials come from (env, profile, role ...), never the keys.
     credentials = session.get_credentials()
     log.info(
-        "S3 client ready: region=%s profile=%s credentials=%s",
+        "S3 client created: region=%s profile=%s credentials=%s pool=%d",
         client.meta.region_name,
-        os.environ.get("AWS_PROFILE"),
+        profile,
         credentials.method if credentials else "NONE FOUND",
+        MAX_WORKERS,
     )
     return client
+
+
+def get_s3():
+    return _create_s3(os.environ.get("AWS_REGION"), os.environ.get("AWS_PROFILE"))
 
 
 def parse_sbom(raw: bytes) -> dict:
@@ -151,7 +166,8 @@ def get_all_sboms(bucket: str = Depends(get_bucket), s3=Depends(get_s3)):
     started = time.monotonic()
     log.info("GET /sboms: listing s3://%s/sboms/", bucket)
     sboms = []
-    seen = skipped = 0
+    skipped = 0
+    wanted = []  # (object summary, regex match) in listing order
     key = None
     try:
         paginator = s3.get_paginator("list_objects_v2")
@@ -164,31 +180,46 @@ def get_all_sboms(bucket: str = Depends(get_bucket), s3=Depends(get_s3)):
                     log.debug("Ignoring non-SBOM key: %s", key)
                     skipped += 1
                     continue  # ignore folder placeholders and foreign files
-                seen += 1
-                body = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
-                try:
-                    content = json.loads(body)
-                except json.JSONDecodeError as exc:
-                    log.warning("Skipping broken JSON: key=%s error=%s", key, exc)
-                    skipped += 1
-                    continue  # skip broken files instead of failing the whole request
-                sboms.append(
-                    {
-                        "name": match.group(1),
-                        "version": match.group(2),
-                        "key": key,
-                        "last_modified": obj["LastModified"].isoformat(),
-                        "sbom": content,
-                    }
-                )
+                wanted.append((obj, match))
+        listed_at = time.monotonic()
+
+        def download(item):
+            obj_key = item[0]["Key"]
+            try:
+                return s3.get_object(Bucket=bucket, Key=obj_key)["Body"].read()
+            except (ClientError, BotoCoreError) as exc:
+                log.error("Download failed: key=%s %s", obj_key, describe_error(exc))
+                raise
+
+        # Download in parallel; map() keeps the listing order and re-raises the first error.
+        workers = min(MAX_WORKERS, len(wanted)) or 1
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            bodies = list(pool.map(download, wanted))
     except (ClientError, BotoCoreError) as exc:
         log.error(
             "Reading from S3 failed: bucket=%s last_key=%s after=%.2fs %s",
             bucket, key, time.monotonic() - started, describe_error(exc), exc_info=True,
         )
         raise HTTPException(status_code=502, detail="Reading from S3 failed")
+
+    for (obj, match), body in zip(wanted, bodies):
+        try:
+            content = json.loads(body)
+        except json.JSONDecodeError as exc:
+            log.warning("Skipping broken JSON: key=%s error=%s", obj["Key"], exc)
+            skipped += 1
+            continue  # skip broken files instead of failing the whole request
+        sboms.append(
+            {
+                "name": match.group(1),
+                "version": match.group(2),
+                "key": obj["Key"],
+                "last_modified": obj["LastModified"].isoformat(),
+                "sbom": content,
+            }
+        )
     log.info(
-        "GET /sboms ok: returned=%d checked=%d skipped=%d in %.2fs",
-        len(sboms), seen, skipped, time.monotonic() - started,
+        "GET /sboms ok: returned=%d checked=%d skipped=%d workers=%d list=%.2fs total=%.2fs",
+        len(sboms), len(wanted), skipped, workers, listed_at - started, time.monotonic() - started,
     )
     return {"count": len(sboms), "sboms": sboms}
