@@ -13,6 +13,7 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.openapi.docs import get_swagger_ui_html
 
 load_dotenv()  # reads .env if present; real environment variables take precedence
 
@@ -27,7 +28,14 @@ MAX_SIZE_BYTES = 5 * 1024 * 1024  # SBOMs are small; reject anything bigger
 MAX_WORKERS = max(1, int(os.environ.get("S3_MAX_WORKERS", "16")))
 SAFE_PART = re.compile(r"^[A-Za-z0-9._-]{1,128}$")  # allowed in S3 key parts
 
-app = FastAPI(title="SBOM Upload API", version="0.1.0")
+app = FastAPI(title="SBOM Upload API", version="0.1.0", docs_url=None,
+              servers=[{"url": "."}])  # relative: "Try it out" works behind a path-prefix proxy
+
+
+@app.get("/docs", include_in_schema=False)
+def swagger_docs():
+    # Relative URL so the docs also work behind a path-prefix proxy (e.g. /proxy/8000/docs)
+    return get_swagger_ui_html(openapi_url="openapi.json", title=f"{app.title} - Swagger UI")
 
 
 def get_bucket() -> str:
